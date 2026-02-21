@@ -1,0 +1,39 @@
+-- Switch to your specific database
+USE [Time_Attendance];
+GO
+
+-- Drop tables if they already exist to start fresh
+IF OBJECT_ID('dbo.Meal_Logs', 'U') IS NOT NULL DROP TABLE dbo.Meal_Logs;
+IF OBJECT_ID('dbo.Meal_Sessions', 'U') IS NOT NULL DROP TABLE dbo.Meal_Sessions;
+GO
+
+-- 1. Create Meal Sessions
+CREATE TABLE Meal_Sessions (
+    ID INT IDENTITY(1,1) PRIMARY KEY,
+    MealName NVARCHAR(50) NOT NULL,
+    StartTime TIME NOT NULL,
+    EndTime TIME NOT NULL
+);
+
+-- Insert company meal times
+INSERT INTO Meal_Sessions (MealName, StartTime, EndTime)
+VALUES 
+    ('Breakfast', '07:00', '09:00'),
+    ('Lunch',     '11:30', '14:30'), -- Adjusted start slightly for early lunch
+    ('Dinner',    '18:30', '21:00');
+GO
+
+-- 2. Create the Log table 
+CREATE TABLE Meal_Logs (
+    LogID INT IDENTITY(1,1) PRIMARY KEY,
+    Emp_Code NVARCHAR(50), -- CHANGED TO NVARCHAR to support 'C00002'
+    MealName NVARCHAR(50),
+    PunchTime DATETIME DEFAULT GETDATE(),
+    MealDate AS CAST(PunchTime AS DATE) -- Automatically calculated
+);
+GO
+
+-- 3. Add Indexes for high performance on your 32-inch display
+CREATE INDEX IX_MealLogs_EmpCode ON Meal_Logs (Emp_Code);
+CREATE INDEX IX_MealLogs_PunchTime ON Meal_Logs (PunchTime);
+GO
